@@ -12,7 +12,7 @@ source:
   sha256: a338f4d1a0a736cbae4e1f5becdd2e81a6a2e5934ffa8a4b1436cf0fbac7fb2e
 
 build:
-  number: 0
+  number: 1
   skip: not is_python_min
 
 outputs:
