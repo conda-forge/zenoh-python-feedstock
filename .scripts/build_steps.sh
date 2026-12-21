@@ -70,6 +70,9 @@ source run_conda_forge_build_setup
 
 
 
+if [[ "${HOST_PLATFORM}" != "${BUILD_PLATFORM}" ]] && [[ "${HOST_PLATFORM}" != linux-* ]] && [[ "${BUILD_WITH_CONDA_DEBUG:-0}" != 1 ]]; then
+    EXTRA_CB_OPTIONS="${EXTRA_CB_OPTIONS:-} --test skip"
+fi
 
 
 ( endgroup "Configuring conda" ) 2> /dev/null
@@ -108,6 +111,7 @@ echo Building recipe
 #   - --clobber-file vs. none
 #   - none vs. --target-platform
 #   - --extra-meta a=b c=d vs. --extra-meta a=b --extra-meta c=d
+#   - channel_priority picked up via cf-ci-setup vs. --channel-priority
 
 rattler-build build \
     --recipe "${RECIPE_ROOT}" \
@@ -117,6 +121,7 @@ rattler-build build \
     --target-platform "${HOST_PLATFORM}" \
     --extra-meta flow_run_id="${flow_run_id:-}" \
     --extra-meta remote_url="${remote_url:-}" \
+    --channel-priority strict \
     --extra-meta sha="${sha:-}"
 
 ( startgroup "Inspecting artifacts" ) 2> /dev/null

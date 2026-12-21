@@ -12,7 +12,7 @@ source:
   sha256: a338f4d1a0a736cbae4e1f5becdd2e81a6a2e5934ffa8a4b1436cf0fbac7fb2e
 
 build:
-  number: 0
+  number: 1
   skip: not is_python_min
 
 outputs:
@@ -27,7 +27,10 @@ outputs:
           CARGO_PROFILE_RELEASE_LTO: fat
           CARGO_PROFILE_RELEASE_STRIP: symbols
         content:
-          - uv pip install . -vv --python python --system --no-deps --no-build-isolation -C "build-args=--locked --auditwheel skip"
+          # uv does not support the cross-python environment
+          - if: build_platform != target_platform
+            then: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation -C "build-args=--locked --auditwheel skip"
+            else: uv pip install . -vv --python python --system --no-deps --no-build-isolation -C "build-args=--locked --auditwheel skip"
           - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
 
     requirements:
@@ -37,16 +40,20 @@ outputs:
         - ${{ compiler('rust') }}
         - cargo-bundle-licenses
         - git
-        - uv
         - if: build_platform != target_platform
           then:
-            - python
+            - python ${{ python_min }}.*
             - cross-python_${{ target_platform }}
             - maturin >1,<2
+          else:
+            - uv
       host:
         - python ${{ python_min }}.*
         - python-abi3
         - maturin >1,<2
+        - if: build_platform != target_platform
+          then:
+            - pip
       run:
         - python >=${{ python_min }}
         # We want to protect about a possible future zenoh 2 that may
